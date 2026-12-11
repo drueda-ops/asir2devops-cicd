@@ -20,6 +20,9 @@ App CRUD de tareas (interfaz web + API REST) desplegada automáticamente con Git
 | PUT | `/api/tareas/<id>` | Actualizar |
 | DELETE | `/api/tareas/<id>` | Borrar |
 | GET | `/health` | Estado app + BD |
+| GET | `/api/` | Índice de la API con estadísticas |
+
+La API también se publica en **https://api.asir2devops.com** (sin el prefijo `/api`): `/`, `/tareas`, `/tareas/<id>`, `/tareas?completada=true`.
 
 ## Ejecutar en local
 ```bash

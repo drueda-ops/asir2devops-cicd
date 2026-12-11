@@ -65,3 +65,31 @@ def test_web_titulo_vacio(client):
     r = client.post("/tareas/nueva", data={"titulo": ""})
     assert r.status_code == 400
     assert "obligatorio" in r.get_data(as_text=True)
+
+
+# ---------------- API: índice, filtros y datos de ejemplo ----------------
+def test_api_indice(client):
+    client.post("/api/tareas", json={"titulo": "a", "completada": True})
+    client.post("/api/tareas", json={"titulo": "b"})
+    r = client.get("/api/")
+    assert r.status_code == 200
+    datos = r.get_json()
+    assert datos["estadisticas"] == {"total": 2, "completadas": 1, "pendientes": 1}
+    assert "GET /tareas" in datos["endpoints"]
+
+
+def test_api_filtro_completada(client):
+    client.post("/api/tareas", json={"titulo": "hecha", "completada": True})
+    client.post("/api/tareas", json={"titulo": "pendiente"})
+    hechas = client.get("/api/tareas?completada=true").get_json()
+    pendientes = client.get("/api/tareas?completada=false").get_json()
+    assert [t["titulo"] for t in hechas] == ["hecha"]
+    assert [t["titulo"] for t in pendientes] == ["pendiente"]
+
+
+def test_seed_solo_si_vacia(app):
+    runner = app.test_cli_runner()
+    r1 = runner.invoke(args=["seed"])
+    assert "insertados: 10" in r1.output
+    r2 = runner.invoke(args=["seed"])
+    assert "insertados: 0" in r2.output

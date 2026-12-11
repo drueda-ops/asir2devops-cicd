@@ -19,6 +19,11 @@ def create_app(config=None):
 
     db.init_app(app)
 
+    # JSON legible en el navegador, sin reordenar campos y con tildes
+    app.json.compact = False
+    app.json.sort_keys = False
+    app.json.ensure_ascii = False
+
     from .api import bp as api_bp
     from .web import bp as web_bp
 
@@ -33,5 +38,13 @@ def create_app(config=None):
         """Crea las tablas si no existen."""
         db.create_all()
         click.echo("Base de datos inicializada")
+
+    @app.cli.command("seed")
+    def seed():
+        """Carga datos de ejemplo si la tabla está vacía."""
+        from .seed import cargar_datos_ejemplo
+
+        n = cargar_datos_ejemplo()
+        click.echo(f"Datos de ejemplo insertados: {n}")
 
     return app

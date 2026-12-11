@@ -8,6 +8,14 @@ asir2devops.com {
     reverse_proxy web:8000
 }
 
+# API pública: api.asir2devops.com/tareas  ->  web:8000/api/tareas
+api.asir2devops.com {
+    encode gzip
+    @sin_prefijo not path /api /api/*
+    rewrite @sin_prefijo /api{uri}
+    reverse_proxy web:8000
+}
+
 www.asir2devops.com {
     redir https://asir2devops.com{uri} permanent
 }

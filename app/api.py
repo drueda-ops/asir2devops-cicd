@@ -10,9 +10,33 @@ def no_encontrada(_e):
     return {"error": "Tarea no encontrada"}, 404
 
 
+@bp.get("/")
+def indice():
+    total = db.session.scalar(db.select(db.func.count()).select_from(Tarea))
+    hechas = db.session.scalar(
+        db.select(db.func.count()).select_from(Tarea).where(Tarea.completada.is_(True))
+    )
+    return {
+        "api": "Tareas asir2devops",
+        "version": "1.0",
+        "estadisticas": {"total": total, "completadas": hechas, "pendientes": total - hechas},
+        "endpoints": {
+            "GET /tareas": "Listar tareas (filtro opcional ?completada=true|false)",
+            "GET /tareas/<id>": "Obtener una tarea",
+            "POST /tareas": "Crear tarea (JSON: titulo, descripcion, completada)",
+            "PUT /tareas/<id>": "Actualizar tarea",
+            "DELETE /tareas/<id>": "Borrar tarea",
+        },
+    }
+
+
 @bp.get("/tareas")
 def listar():
-    tareas = db.session.scalars(db.select(Tarea).order_by(Tarea.id)).all()
+    consulta = db.select(Tarea).order_by(Tarea.id)
+    filtro = request.args.get("completada")
+    if filtro is not None:
+        consulta = consulta.where(Tarea.completada.is_(filtro.lower() in ("true", "1", "si", "sí")))
+    tareas = db.session.scalars(consulta).all()
     return jsonify([t.to_dict() for t in tareas])
 
 

@@ -36,7 +36,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Instalar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -115,9 +115,12 @@ jobs:
       - name: Smoke test en producción
         run: |
           for i in $(seq 1 10); do
-            if curl -fsS https://asir2devops.com/health; then exit 0; fi
+            if curl -fsS https://asir2devops.com/health | tr -d ' \n' | grep -q '"db":"ok"' \
+               && curl -fsS https://api.asir2devops.com/tareas | grep -q '"titulo"'; then
+              echo "Web y API OK"; exit 0
+            fi
             echo "Esperando a que la app responda... ($i/10)"
             sleep 5
           done
-          echo "La app no responde en https://asir2devops.com/health"
+          echo "La web o la API no responden correctamente"
           exit 1
