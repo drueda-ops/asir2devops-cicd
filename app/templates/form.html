@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if tarea else 'Nueva' }} tarea{% endblock %}
+{% block content %}
+{% set v_titulo = form.get('titulo') if form else (tarea.titulo if tarea else '') %}
+{% set v_desc = form.get('descripcion') if form else (tarea.descripcion if tarea else '') %}
+{% set v_hecha = ('completada' in form) if form else (tarea.completada if tarea else false) %}
+<div class="card">
+  <h2>{{ 'Editar tarea #' ~ tarea.id if tarea else 'Nueva tarea' }}</h2>
+  <form method="post">
+    <label for="titulo">Título *</label>
+    <input type="text" id="titulo" name="titulo" maxlength="120" required value="{{ v_titulo }}">
+    <label for="descripcion">Descripción</label>
+    <textarea id="descripcion" name="descripcion" rows="4">{{ v_desc }}</textarea>
+    <label><input type="checkbox" name="completada" {{ 'checked' if v_hecha }}> Completada</label>
+    <p style="margin-top:1.2rem" class="acciones">
+      <button class="btn" type="submit">Guardar</button>
+      <a class="btn sec" href="{{ url_for('web.index') }}">Cancelar</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

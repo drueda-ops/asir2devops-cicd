@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  {% if tareas %}
+  <table>
+    <thead><tr><th>#</th><th>Tarea</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tareas %}
+      <tr>
+        <td>{{ t.id }}</td>
+        <td>
+          <div class="{{ 'hecha' if t.completada }}">{{ t.titulo }}</div>
+          {% if t.descripcion %}<small style="color:var(--muted)">{{ t.descripcion }}</small>{% endif %}
+        </td>
+        <td>{{ '✔ Hecha' if t.completada else 'Pendiente' }}</td>
+        <td>
+          <div class="acciones">
+            <a class="btn sec" href="{{ url_for('web.editar', id=t.id) }}">Editar</a>
+            <form method="post" action="{{ url_for('web.borrar', id=t.id) }}">
+              <button class="btn del" type="submit">Borrar</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="vacio">No hay tareas todavía. <a href="{{ url_for('web.nueva') }}" style="color:var(--acc)">Crea la primera</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

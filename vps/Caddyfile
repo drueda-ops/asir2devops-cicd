@@ -1,0 +1,13 @@
+# Copiar en el VPS como ~/stacks/ghcicd/Caddyfile
+{
+    email tu_correo@ejemplo.com
+}
+
+asir2devops.com {
+    encode gzip
+    reverse_proxy web:8000
+}
+
+www.asir2devops.com {
+    redir https://asir2devops.com{uri} permanent
+}
